@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Christmas Tree V17.6 · 七彩圣诞树</title>
+<style>
+  :root {
+    --snow: #eaf4ff;
+    --bg-top: #071229;
+    --bg-bottom: #102a4c;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ---------- 雪花 ---------- */
+  .snow-layer {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .flake {
+    position: absolute;
+    top: -10px;
+    color: var(--snow);
+    opacity: 0.85;
+    animation: fall linear infinite;
+    user-select: none;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(-10px) translateX(0) rotate(0deg); }
+    100% { transform: translateY(105vh) translateX(30px) rotate(360deg); }
+  }
+
+  /* ---------- 舞台 ---------- */
+  .stage {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  h1 {
+    color: #fff;
+    letter-spacing: 4px;
+    font-size: clamp(20px, 4vw, 34px);
+    text-shadow: 0 0 18px rgba(120, 200, 255, 0.8);
+    margin-bottom: 18px;
+    animation: glow 2.4s ease-in-out infinite alternate;
+  }
+  @keyframes glow {
+    from { text-shadow: 0 0 10px rgba(120, 200, 255, 0.5); }
+    to   { text-shadow: 0 0 26px rgba(255, 180, 220, 0.95); }
+  }
+
+  .tree-wrap { position: relative; width: min(78vw, 360px); }
+
+  svg { width: 100%; height: auto; display: block; }
+
+  /* 圣诞树叶片层 */
+  .leaf { fill: #1f7a3d; }
+  .leaf.l2 { fill: #25934a; }
+  .leaf.l3 { fill: #2fae57; }
+
+  /* 彩灯：七彩闪烁 */
+  .bulb {
+    animation: blink 1.6s ease-in-out infinite;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.25; }
+  }
+  .c-red    { fill: #ff4d5e; }
+  .c-yellow { fill: #ffd23f; }
+  .c-blue   { fill: #4dc3ff; }
+  .c-pink   { fill: #ff7ad9; }
+  .c-green  { fill: #7dff9b; }
+  .c-orange { fill: #ff9f43; }
+
+  /* 树顶星星 */
+  .star {
+    fill: #ffe97a;
+    animation: starTwinkle 1.4s ease-in-out infinite alternate;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  @keyframes starTwinkle {
+    from { transform: scale(0.9) rotate(-8deg); opacity: 0.85; }
+    to   { transform: scale(1.15) rotate(8deg); opacity: 1; }
+  }
+
+  /* 树干 */
+  .trunk { fill: #8a5a2b; }
+
+  /* 树下积雪 */
+  .ground { fill: #eaf4ff; opacity: 0.95; }
+
+  /* 礼物盒 */
+  .gift { animation: bounce 2.6s ease-in-out infinite; }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+
+  .wish {
+    margin-top: 22px;
+    color: #ffe9c7;
+    font-size: clamp(14px, 2.6vw, 18px);
+    letter-spacing: 2px;
+    text-shadow: 0 0 12px rgba(255, 180, 90, 0.7);
+  }
+
+  .tag {
+    position: fixed;
+    right: 14px; bottom: 10px;
+    color: rgba(255,255,255,0.45);
+    font-size: 12px;
+    z-index: 3;
+  }
+</style>
+</head>
+<body>
+
+<div class="snow-layer" id="snowLayer"></div>
+
+<div class="stage">
+  <h1>🎄 Merry Christmas 🎄</h1>
+  <div class="tree-wrap">
+    <svg viewBox="0 0 360 460" aria-label="七彩圣诞树">
+      <!-- 树顶星星 -->
+      <polygon class="star" points="180,18 188,44 216,44 194,60 202,86 180,70 158,86 166,60 144,44 172,44" />
+
+      <!-- 第一层（最上） -->
+      <polygon class="leaf" points="180,58 128,150 232,150" />
+      <!-- 第二层 -->
+      <polygon class="leaf l2" points="180,118 104,232 256,232" />
+      <!-- 第三层（最下） -->
+      <polygon class="leaf l3" points="180,188 82,318 278,318" />
+
+      <!-- 彩灯 -->
+      <g id="bulbs">
+        <circle class="bulb c-red"    cx="160" cy="120" r="6" style="animation-delay:0s" />
+        <circle class="bulb c-yellow" cx="196" cy="128" r="6" style="animation-delay:0.25s" />
+        <circle class="bulb c-blue"  cx="146" cy="172" r="6" style="animation-delay:0.5s" />
+        <circle class="bulb c-pink"  cx="214" cy="178" r="6" style="animation-delay:0.75s" />
+        <circle class="bulb c-green" cx="176" cy="206" r="6" style="animation-delay:1s" />
+        <circle class="bulb c-orange" cx="124" cy="232" r="6" style="animation-delay:1.25s" />
+        <circle class="bulb c-blue"  cx="236" cy="238" r="6" style="animation-delay:1.5s" />
+        <circle class="bulb c-red"    cx="150" cy="266" r="6" style="animation-delay:0.4s" />
+        <circle class="bulb c-yellow" cx="208" cy="272" r="6" style="animation-delay:0.9s" />
+        <circle class="bulb c-pink"  cx="180" cy="296" r="6" style="animation-delay:1.3s" />
+        <circle class="bulb c-green" cx="112" cy="292" r="6" style="animation-delay:0.15s" />
+        <circle class="bulb c-orange" cx="248" cy="296" r="6" style="animation-delay:0.65s" />
+      </g>
+
+      <!-- 树干 -->
+      <rect class="trunk" x="160" y="318" width="40" height="46" rx="6" />
+
+      <!-- 地面积雪 -->
+      <ellipse class="ground" cx="180" cy="372" rx="150" ry="20" />
+
+      <!-- 礼物盒 -->
+      <g class="gift">
+        <rect x="96" y="344" width="46" height="34" rx="4" fill="#c0392b" />
+        <rect x="96" y="356" width="46" height="6" fill="#f1c40f" />
+        <rect x="115" y="344" width="8" height="34" fill="#f1c40f" />
+      </g>
+      <g class="gift" style="animation-delay:1.2s">
+        <rect x="218" y="348" width="42" height="30" rx="4" fill="#2980b9" />
+        <rect x="218" y="358" width="42" height="6" fill="#ecf0f1" />
+        <rect x="235" y="348" width="8" height="30" fill="#ecf0f1" />
+      </g>
+    </svg>
+  </div>
+  <div class="wish">✨ 愿你平安喜乐，万事胜意 ✨</div>
+</div>
+
+<div class="tag">Christmas-Tree-V17.6</div>
+
+<script>
+  // 生成雪花
+  const layer = document.getElementById('snowLayer');
+  const FLAKES = 70;
+  for (let i = 0; i < FLAKES; i++) {
+    const f = document.createElement('span');
+    f.className = 'flake';
+    f.textContent = '❄';
+    const size = 8 + Math.random() * 14;
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.fontSize = size + 'px';
+    f.style.opacity = (0.4 + Math.random() * 0.5).toFixed(2);
+    f.style.animationDuration = (6 + Math.random() * 8) + 's';
+    f.style.animationDelay = (-Math.random() * 10) + 's';
+    layer.appendChild(f);
+  }
+
+  // 彩灯颜色随时间在七彩间轮换
+  const palette = ['#ff4d5e', '#ffd23f', '#4dc3ff', '#ff7ad9', '#7dff9b', '#ff9f43'];
+  const bulbs = document.querySelectorAll('.bulb');
+  let tick = 0;
+  setInterval(() => {
+    bulbs.forEach((b, i) => {
+      b.setAttribute('fill', palette[(i + tick) % palette.length]);
+    });
+    tick++;
+  }, 1600);
+</script>
+</body>
+</html>
